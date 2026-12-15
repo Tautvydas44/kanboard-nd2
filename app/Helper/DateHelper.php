@@ -13,6 +13,11 @@ use Kanboard\Core\Base;
  */
 class DateHelper extends Base
 {
+    private const QUARTER_HOUR = 900;
+    private const HALF_HOUR = 1800;
+    private const HOUR = 3600;
+    private const DAY = 86400;
+
     /**
      * Get formatted time
      *
@@ -42,7 +47,7 @@ class DateHelper extends Base
             $value = strtotime($value);
         }
 
-        return date($this->configModel->get('application_date_format', 'm/d/Y'), $value);
+        return date($this->dateParser->getUserDateFormat(), $value);
     }
 
     /**
@@ -98,26 +103,28 @@ class DateHelper extends Base
      * @param  integer    $now          Compare with this timestamp (Default value is the current unix timestamp)
      * @return string
      */
+    
     public function age($timestamp, $now = null)
     {
-        if ($now === null) {
-            $now = time();
-        }
+        $elapsed = ($now ?? time()) - $timestamp;
 
-        $diff = $now - $timestamp;
-
-        if ($diff < 900) {
+        if ($elapsed < self::QUARTER_HOUR) {
             return t('<15m');
         }
-        if ($diff < 1800) {
+
+        if ($elapsed < self::HALF_HOUR) {
             return t('<30m');
-        } elseif ($diff < 3600) {
-            return t('<1h');
-        } elseif ($diff < 86400) {
-            return '~'.t('%dh', $diff / 3600);
         }
 
-        return t('%dd', ($now - $timestamp) / 86400);
+        if ($elapsed < self::HOUR) {
+            return t('<1h');
+        }
+
+        if ($elapsed < self::DAY) {
+            return '~' . t('%dh', $elapsed / self::HOUR);
+        }
+
+        return t('%dd', $elapsed / self::DAY);
     }
 
     /**
