@@ -208,6 +208,41 @@ class DateParserTest extends Base
         $this->assertEquals(array('date' => '02/06/2016 7:30 pm'), $dateParser->format($values, array('date'), 'm/d/Y g:i a'));
     }
 
+    public function testFormatWithEmptyValue()
+    {
+        $dateParser = new DateParser($this->container);
+
+        $values = array('date' => null);
+
+        $result = $dateParser->format(
+            $values,
+            array('date'),
+            'Y-m-d'
+        );
+
+        $this->assertSame('', $result['date']);
+    }
+
+    public function testInvalidAndValidDates()
+    {
+        $parser = new DateParser($this->container);
+
+        $this->assertSame(
+            0,
+            $parser->getTimestamp('not-a-date')
+        );
+
+        $this->assertSame(
+            0,
+            $parser->getTimestamp('2023-02-29 12:00')
+        );
+
+        $this->assertSame(
+            1709208000,
+            $parser->getTimestamp('2024-02-29 12:00')
+        );
+    }
+
     public function testConvert()
     {
         $dateParser = new DateParser($this->container);
